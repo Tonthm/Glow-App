@@ -7,6 +7,7 @@ import '../../core/fire.dart';
 import '../tokens.dart';
 import 'card_art.dart';
 import 'glow_mascot.dart';
+import 'glow_motion.dart';
 
 /// The size the card is laid out at; it scales to the space it gets.
 const Size studentCardSize = Size(344, 266);
@@ -123,7 +124,9 @@ class StudentCard extends StatelessWidget {
                     children: [
                       Row(
                         children: [
-                          CardLogo(logoId),
+                          GlowSwap(
+                            child: CardLogo(logoId, key: ValueKey(logoId)),
+                          ),
                           const SizedBox(width: GlowSpacing.sm),
                           Expanded(
                             child: Column(
@@ -241,11 +244,14 @@ class StudentCard extends StatelessWidget {
                               child: Transform.rotate(
                                 // A stamp is never pressed perfectly straight.
                                 angle: i.isEven ? -0.12 : 0.1,
-                                child: CustomPaint(
-                                  size: const Size.square(29),
-                                  painter: FireStampPainter(
-                                    stamped: i < level,
-                                    empty: ink,
+                                child: GlowSwap(
+                                  child: CustomPaint(
+                                    key: ValueKey(i < level),
+                                    size: const Size.square(29),
+                                    painter: FireStampPainter(
+                                      stamped: i < level,
+                                      empty: ink,
+                                    ),
                                   ),
                                 ),
                               ),
@@ -292,12 +298,15 @@ class StudentCard extends StatelessWidget {
                           .copyWith(color: theme.colorScheme.onSurface),
                       maxLines: 1,
                     ),
-                    Text(
-                      '$level',
-                      style: text(24).copyWith(
-                        color: theme.colorScheme.onSurface,
-                        fontFamily: 'Fredoka',
-                        height: 1.1,
+                    GlowSwap(
+                      child: Text(
+                        '$level',
+                        key: ValueKey(level),
+                        style: text(24).copyWith(
+                          color: theme.colorScheme.onSurface,
+                          fontFamily: 'Fredoka',
+                          height: 1.1,
+                        ),
                       ),
                     ),
                     Text(
@@ -312,13 +321,20 @@ class StudentCard extends StatelessWidget {
             ),
           ),
         ),
-        for (var i = 0; i < stickerIds.length && i < maxCardStickers; i++)
+        for (var i = 0; i < maxCardStickers; i++)
           Positioned(
             right: _stickerSpots[i].right,
             top: _stickerSpots[i].top,
             child: Transform.rotate(
               angle: _stickerSpots[i].turn,
-              child: CardSticker(stickerIds[i]),
+              child: SizedBox.square(
+                dimension: 40,
+                child: GlowSwap(
+                  child: i < stickerIds.length
+                      ? CardSticker(stickerIds[i], key: ValueKey(stickerIds[i]))
+                      : const SizedBox.shrink(key: ValueKey('empty')),
+                ),
+              ),
             ),
           ),
       ],

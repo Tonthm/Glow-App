@@ -107,6 +107,37 @@ void main() {
     await closeDatabase(tester, db);
   });
 
+  testWidgets('tab fades keep pages mounted and respect reduced motion', (
+    tester,
+  ) async {
+    final db = await _open(tester, const Size(393, 852));
+    final stack = find.byType(IndexedStack).first;
+    final state = tester.element(stack);
+    final fade = find
+        .ancestor(of: stack, matching: find.byType(FadeTransition))
+        .first;
+    await tester.tap(find.text('บัตร'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 60));
+    final opacity = tester.widget<FadeTransition>(fade).opacity.value;
+    expect(opacity, greaterThan(0));
+    expect(opacity, lessThan(1));
+    expect(tester.element(stack), same(state));
+    expect(tester.widget<IndexedStack>(stack).index, 3);
+    await settle(tester);
+    tester.platformDispatcher.accessibilityFeaturesTestValue =
+        const FakeAccessibilityFeatures(disableAnimations: true);
+    addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+    await tester.pump();
+    await tester.tap(find.text('ตาราง'));
+    await tester.pump();
+    expect(tester.widget<FadeTransition>(fade).opacity.value, 1);
+    expect(tester.element(stack), same(state));
+    expect(tester.widget<IndexedStack>(stack).index, 1);
+    expect(tester.takeException(), isNull);
+    await closeDatabase(tester, db);
+  });
+
   testWidgets('the evening card opens the whole evening', (tester) async {
     final db = await _open(tester, const Size(393, 852));
     await tapOn(tester, find.text('แผนช่วงเย็น'));

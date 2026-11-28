@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../tokens.dart';
 import 'glow_card.dart';
+import 'glow_motion.dart';
 
 /// A card that is one line until tapped, for everything a screen doesn't
 /// need to show up front.
@@ -25,6 +26,12 @@ class GlowFold extends StatelessWidget {
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
     final tile = ExpansionTile(
+      expansionAnimationStyle: AnimationStyle(
+        duration: glowMotionDuration(context, 200),
+        reverseDuration: glowMotionDuration(context, 200),
+        curve: Curves.easeOutCubic,
+        reverseCurve: Curves.easeOutCubic,
+      ),
       // The card already draws the outline.
       shape: const Border(),
       collapsedShape: const Border(),

@@ -15,6 +15,7 @@ import '../../theme/widgets/glow_bottom_sheet.dart';
 import '../../theme/widgets/glow_card.dart';
 import '../../theme/widgets/glow_primary_button.dart';
 import '../../theme/widgets/glow_mascot.dart';
+import '../../theme/widgets/glow_motion.dart';
 import '../../theme/widgets/stat_tile.dart';
 import '../card/card_details_sheet.dart';
 import '../card/my_card.dart';
@@ -456,6 +457,7 @@ class _ItemTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final swatch = fill != null;
+    final duration = glowMotionDuration(context, 180);
     return Semantics(
       label: [
         label,
@@ -469,85 +471,102 @@ class _ItemTile extends StatelessWidget {
       child: Stack(
         clipBehavior: Clip.none,
         children: [
-          Material(
-            color: swatch
-                ? theme.colorScheme.surface
-                : inUse
-                ? context.glowColors.pastel(GlowPastel.lilac)
-                : theme.scaffoldBackgroundColor,
-            shape: RoundedRectangleBorder(
+          AnimatedContainer(
+            duration: duration,
+            curve: Curves.easeOutCubic,
+            decoration: ShapeDecoration(
+              color: swatch
+                  ? theme.colorScheme.surface
+                  : inUse
+                  ? context.glowColors.pastel(GlowPastel.lilac)
+                  : theme.scaffoldBackgroundColor,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(
+                  swatch ? 28 : GlowRadius.button,
+                ),
+                side: BorderSide(
+                  color: inUse
+                      ? theme.colorScheme.primary
+                      : theme.colorScheme.outline.withValues(alpha: .4),
+                  width: inUse ? GlowStroke.focus : GlowStroke.outline,
+                ),
+              ),
+            ),
+            child: Material(
+              color: Colors.transparent,
               borderRadius: BorderRadius.circular(
                 swatch ? 28 : GlowRadius.button,
               ),
-              side: BorderSide(
-                color: inUse
-                    ? theme.colorScheme.primary
-                    : theme.colorScheme.outline.withValues(alpha: .4),
-                width: inUse ? GlowStroke.focus : GlowStroke.outline,
-              ),
-            ),
-            clipBehavior: Clip.antiAlias,
-            child: InkWell(
-              onTap: onTap,
-              child: ConstrainedBox(
-                constraints: BoxConstraints(minHeight: swatch ? 56 : 124),
-                child: Stack(
-                  children: [
-                    Padding(
-                      padding: EdgeInsets.fromLTRB(6, swatch ? 8 : 18, 6, 8),
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          if (swatch)
-                            Container(
-                              width: 38,
-                              height: 38,
-                              decoration: BoxDecoration(
-                                color: fill,
-                                shape: BoxShape.circle,
-                                border: Border.all(
-                                  color: theme.colorScheme.outline.withValues(
-                                    alpha: .4,
+              clipBehavior: Clip.antiAlias,
+              child: InkWell(
+                onTap: onTap,
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(minHeight: swatch ? 56 : 124),
+                  child: Stack(
+                    children: [
+                      Padding(
+                        padding: EdgeInsets.fromLTRB(6, swatch ? 8 : 18, 6, 8),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            if (swatch)
+                              Container(
+                                width: 38,
+                                height: 38,
+                                decoration: BoxDecoration(
+                                  color: fill,
+                                  shape: BoxShape.circle,
+                                  border: Border.all(
+                                    color: theme.colorScheme.outline.withValues(
+                                      alpha: .4,
+                                    ),
                                   ),
                                 ),
+                              )
+                            else ...[
+                              if (child != null)
+                                SizedBox(
+                                  height: 46,
+                                  child: Center(child: child),
+                                ),
+                              const SizedBox(height: GlowSpacing.sm),
+                              Text(
+                                label,
+                                style: theme.textTheme.labelSmall,
+                                textAlign: TextAlign.center,
                               ),
-                            )
-                          else ...[
-                            if (child != null)
-                              SizedBox(height: 46, child: Center(child: child)),
-                            const SizedBox(height: GlowSpacing.sm),
-                            Text(
-                              label,
-                              style: theme.textTheme.labelSmall,
-                              textAlign: TextAlign.center,
-                            ),
+                            ],
+                            if (price != null) ...[
+                              const SizedBox(height: GlowSpacing.xs),
+                              Text(
+                                '$price เหรียญ',
+                                style: theme.textTheme.labelSmall,
+                                textAlign: TextAlign.center,
+                              ),
+                            ],
                           ],
-                          if (price != null) ...[
-                            const SizedBox(height: GlowSpacing.xs),
-                            Text(
-                              '$price เหรียญ',
-                              style: theme.textTheme.labelSmall,
-                              textAlign: TextAlign.center,
-                            ),
-                          ],
-                        ],
+                        ),
                       ),
-                    ),
-                    if (inUse)
                       Positioned(
                         top: GlowSpacing.xs,
                         right: GlowSpacing.xs,
-                        child: CircleAvatar(
-                          radius: 10,
-                          backgroundColor: theme.colorScheme.onSurface,
-                          child: Icon(
-                            Icons.check,
-                            color: theme.colorScheme.surface,
-                            size: 14,
+                        child: AnimatedScale(
+                          scale: inUse ? 1 : 0,
+                          duration: duration,
+                          curve: Curves.easeOutCubic,
+                          child: CircleAvatar(
+                            radius: 10,
+                            backgroundColor: theme.colorScheme.onSurface,
+                            child: Icon(
+                              Icons.check,
+                              color: theme.colorScheme.surface,
+                              size: 14,
+                            ),
                           ),
                         ),
                       ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             ),

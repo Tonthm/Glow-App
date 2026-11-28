@@ -26,6 +26,7 @@ class GlowPrimaryButton extends StatefulWidget {
 
 class _GlowPrimaryButtonState extends State<GlowPrimaryButton>
     with SingleTickerProviderStateMixin {
+  bool _pressing = false;
   late final AnimationController _controller = AnimationController(
     vsync: this,
     duration: const Duration(milliseconds: 120),
@@ -42,20 +43,33 @@ class _GlowPrimaryButtonState extends State<GlowPrimaryButton>
   }
 
   Future<void> _handleTap() async {
-    if (widget.onPressed == null) return;
+    if (widget.onPressed == null || _pressing) return;
     HapticFeedback.lightImpact();
-    if (widget.immediate) widget.onPressed!();
-    // The action may have closed the screen.
-    if (!mounted) return;
-    await _controller.reverse();
-    await _controller.forward();
-    if (!widget.immediate) widget.onPressed?.call();
+    if (MediaQuery.disableAnimationsOf(context)) {
+      widget.onPressed!();
+      return;
+    }
+    _pressing = true;
+    try {
+      if (widget.immediate) widget.onPressed!();
+      // The action may have closed the screen.
+      if (!mounted) return;
+      await _controller.reverse().orCancel;
+      await _controller.forward().orCancel;
+      if (!widget.immediate) widget.onPressed?.call();
+    } on TickerCanceled {
+      // Navigating away disposes the press animation.
+    } finally {
+      _pressing = false;
+    }
   }
 
   @override
   Widget build(BuildContext context) {
     return ScaleTransition(
-      scale: _controller,
+      scale: MediaQuery.disableAnimationsOf(context)
+          ? const AlwaysStoppedAnimation(1.0)
+          : _controller,
       child: ElevatedButton(
         onPressed: widget.onPressed == null ? null : _handleTap,
         child: widget.icon == null

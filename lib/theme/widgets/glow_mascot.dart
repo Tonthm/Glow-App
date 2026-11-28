@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'glow_motion.dart';
+
 enum GlowMascotPose { ready, sleeping, awake }
 
 /// Each pose shares a canvas and baseline so changing pose keeps its place.
@@ -11,12 +13,18 @@ class GlowMascot extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Center(
-    child: Image.asset(
-      'assets/mascots/${pose.name}.png',
-      width: size,
-      height: size,
-      fit: BoxFit.contain,
-      excludeFromSemantics: true,
+    child: SizedBox.square(
+      dimension: size,
+      child: GlowSwap(
+        child: Image.asset(
+          'assets/mascots/${pose.name}.png',
+          key: ValueKey(pose),
+          width: size,
+          height: size,
+          fit: BoxFit.contain,
+          excludeFromSemantics: true,
+        ),
+      ),
     ),
   );
 }

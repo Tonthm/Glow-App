@@ -11,6 +11,7 @@ import 'features/tonight/tonight_screen.dart';
 import 'providers.dart';
 import 'theme/tokens.dart';
 import 'theme/glow_colors.dart';
+import 'theme/widgets/glow_motion.dart';
 
 const _tabs = [TonightScreen(), ScheduleScreen(), StatsScreen(), RoomScreen()];
 
@@ -43,7 +44,20 @@ class AppShell extends ConsumerStatefulWidget {
   ConsumerState<AppShell> createState() => _AppShellState();
 }
 
-class _AppShellState extends ConsumerState<AppShell> {
+class _AppShellState extends ConsumerState<AppShell>
+    with SingleTickerProviderStateMixin {
+  late final _pageFade = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 180),
+    value: 1,
+  );
+
+  @override
+  void dispose() {
+    _pageFade.dispose();
+    super.dispose();
+  }
+
   @override
   void initState() {
     super.initState();
@@ -60,11 +74,26 @@ class _AppShellState extends ConsumerState<AppShell> {
   Widget build(BuildContext context) {
     final index = ref.watch(selectedTabIndexProvider);
     final theme = Theme.of(context);
+    final duration = glowMotionDuration(context, 160);
+    ref.listen(selectedTabIndexProvider, (before, after) {
+      if (before == after) return;
+      if (MediaQuery.disableAnimationsOf(context)) {
+        _pageFade.value = 1;
+      } else {
+        _pageFade.forward(from: 0);
+      }
+    });
 
     return Scaffold(
       body: Stack(
         children: [
-          IndexedStack(index: index, children: _tabs),
+          FadeTransition(
+            opacity: MediaQuery.disableAnimationsOf(context)
+                ? const AlwaysStoppedAnimation(1.0)
+                : _pageFade,
+            alwaysIncludeSemantics: true,
+            child: IndexedStack(index: index, children: _tabs),
+          ),
           // Top middle: clear of titles, actions, and the main button.
           if (kDebugMode)
             const SafeArea(
@@ -89,45 +118,61 @@ class _AppShellState extends ConsumerState<AppShell> {
                       label: spec.label,
                       selected: index == i,
                       button: true,
-                      child: Material(
-                        color: index == i
-                            ? context.glowColors.pastel(GlowPastel.peach)
-                            : Colors.transparent,
-                        borderRadius: BorderRadius.circular(20),
-                        child: InkWell(
+                      child: AnimatedContainer(
+                        duration: duration,
+                        curve: Curves.easeOutCubic,
+                        decoration: BoxDecoration(
+                          color: index == i
+                              ? context.glowColors.pastel(GlowPastel.peach)
+                              : Colors.transparent,
                           borderRadius: BorderRadius.circular(20),
-                          onTap: () =>
-                              ref
-                                      .read(selectedTabIndexProvider.notifier)
-                                      .state =
-                                  i,
-                          child: ExcludeSemantics(
-                            child: Padding(
-                              padding: const EdgeInsets.symmetric(vertical: 4),
-                              child: ConstrainedBox(
-                                constraints: const BoxConstraints(
-                                  minHeight: 40,
+                        ),
+                        child: Material(
+                          color: Colors.transparent,
+                          borderRadius: BorderRadius.circular(20),
+                          child: InkWell(
+                            borderRadius: BorderRadius.circular(20),
+                            onTap: () =>
+                                ref
+                                        .read(selectedTabIndexProvider.notifier)
+                                        .state =
+                                    i,
+                            child: ExcludeSemantics(
+                              child: Padding(
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: 4,
                                 ),
-                                child: Column(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    Icon(
-                                      spec.outlined,
-                                      size: 20,
-                                      color: index == i
-                                          ? theme.colorScheme.onSurface
-                                          : spec.main
-                                          ? theme.colorScheme.primary
-                                          : theme.colorScheme.onSurface,
-                                    ),
-                                    Text(
-                                      spec.label,
-                                      style: theme.textTheme.labelSmall
-                                          ?.copyWith(
-                                            color: theme.colorScheme.onSurface,
-                                          ),
-                                    ),
-                                  ],
+                                child: ConstrainedBox(
+                                  constraints: const BoxConstraints(
+                                    minHeight: 40,
+                                  ),
+                                  child: Column(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      AnimatedScale(
+                                        scale: index == i ? 1.08 : 1,
+                                        duration: duration,
+                                        curve: Curves.easeOutCubic,
+                                        child: Icon(
+                                          spec.outlined,
+                                          size: 20,
+                                          color: index == i
+                                              ? theme.colorScheme.onSurface
+                                              : spec.main
+                                              ? theme.colorScheme.primary
+                                              : theme.colorScheme.onSurface,
+                                        ),
+                                      ),
+                                      Text(
+                                        spec.label,
+                                        style: theme.textTheme.labelSmall
+                                            ?.copyWith(
+                                              color:
+                                                  theme.colorScheme.onSurface,
+                                            ),
+                                      ),
+                                    ],
+                                  ),
                                 ),
                               ),
                             ),
