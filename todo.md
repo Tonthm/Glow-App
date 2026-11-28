@@ -241,3 +241,10 @@ dart run build_runner build   # หลังแก้ lib/data/database.dart
 - [x] เพิ่มเทส motion และการเปลี่ยนแท็บรวม 6 เคส; `flutter analyze` ผ่าน, `flutter test` ผ่าน 749 เคส, build เว็บรุ่น `672ccf4d` ผ่าน
 - [x] Chrome release 320×852, 393×852, 1440×852 และ Reduce Motion 320×852: เปลี่ยนท่าก่อนนอน/เข้านอน/ยกเลิก, สลับแท็บ, เลือกโลโก้/ของตกแต่ง, ธีมมืด ผ่าน ไม่มี console error
 - [ ] ยังไม่ลอง Safari/iPhone จริง และยังไม่ publish
+
+## เผยแพร่ UI และ motion — 28 พ.ย. 2026
+
+- [x] Build สำหรับ `/Glow-App/` รุ่น `f2451e5b` จาก source commit `dac7ea2`; push deployment commit `20a19bc` ไป `gh-pages` แล้ว
+- [x] GitHub Pages run `46164855254` สำเร็จ และ `https://tonthm.github.io/Glow-App/sw.js` แสดงรุ่น `f2451e5b`
+- [x] ตรวจ URL ออนไลน์ด้วย Chrome ที่ 320/393/1440 px และ Reduce Motion 320 px: เริ่มใช้งาน เข้านอน/ยกเลิก สลับแท็บ เลือกโลโก้ เปิดร้าน/ยกเลิกซื้อ และทั้งสองธีมผ่าน ไม่มี console error
+- [ ] ยังไม่ตรวจ Safari/iPhone จริง
