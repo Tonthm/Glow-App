@@ -21,10 +21,6 @@ class TonightScene extends StatelessWidget {
         final narrow = width < 350;
         final mascotSize = width * (narrow ? .41 : .44);
         final largeText = MediaQuery.textScalerOf(context).scale(18) > 18;
-        final sceneHeader = Padding(
-          padding: EdgeInsets.only(right: width * .2),
-          child: header,
-        );
         final copy = Padding(
           padding: const EdgeInsets.symmetric(horizontal: GlowSpacing.lg),
           child: Column(
@@ -96,10 +92,10 @@ class TonightScene extends StatelessWidget {
             ),
             // Scaled text flows naturally instead of colliding with the mascot.
             if (largeText)
-              Column(children: [sceneHeader, copy, mascot])
+              Column(children: [header, copy, mascot])
             else ...[
               SizedBox(width: width, height: width * 2 / 3 - 10),
-              sceneHeader,
+              header,
               Positioned(top: narrow ? 52 : 56, left: 0, right: 0, child: copy),
               Positioned(bottom: -2, left: 0, right: 0, child: mascot),
             ],
