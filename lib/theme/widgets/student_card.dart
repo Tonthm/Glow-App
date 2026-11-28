@@ -6,9 +6,10 @@ import '../../core/card_config.dart';
 import '../../core/fire.dart';
 import '../tokens.dart';
 import 'card_art.dart';
+import 'glow_mascot.dart';
 
 /// The size the card is laid out at; it scales to the space it gets.
-const Size studentCardSize = Size(344, 190);
+const Size studentCardSize = Size(344, 266);
 
 /// Black or white, whichever reads better on [background].
 Color cardTextColor(Color background) {
@@ -65,14 +66,15 @@ class StudentCard extends StatelessWidget {
   });
 
   static const _stickerSpots = [
-    (right: 14.0, top: 46.0, turn: 0.18),
-    (right: 52.0, top: 72.0, turn: -0.14),
-    (right: 14.0, top: 96.0, turn: 0.06),
+    (right: 0.0, top: 54.0, turn: 0.18),
+    (right: 284.0, top: 224.0, turn: -0.14),
+    (right: 246.0, top: 230.0, turn: 0.06),
   ];
 
   @override
   Widget build(BuildContext context) {
     final ink = cardTextColor(color);
+    final theme = Theme.of(context);
     final level = fireLevel.clamp(0, maxFireLevel);
     final moodWords = switch (photo == null ? mood : AvatarMood.calm) {
       AvatarMood.calm => '',
@@ -95,112 +97,219 @@ class StudentCard extends StatelessWidget {
         : showBlanks
         ? 'ชื่อ ........'
         : 'บัตรของฉัน';
-    // Room on the right so stickers don't cover the words.
-    final stickerRoom = switch (stickerIds.length) {
-      0 => 0.0,
-      1 => 38.0,
-      _ => 76.0,
-    };
-
     final face = Stack(
+      clipBehavior: Clip.none,
       children: [
-        Positioned.fill(
-          child: CustomPaint(painter: CardFramePainter(frameId, ink)),
-        ),
-        Padding(
-          padding: const EdgeInsets.all(GlowSpacing.lg),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Row(
-                children: [
-                  CardLogo(logoId),
-                  const SizedBox(width: GlowSpacing.sm),
-                  Text(
-                    'Glow',
-                    style: text(20, bold: true).copyWith(fontFamily: 'Fredoka'),
-                  ),
-                  const Spacer(),
-                  Text('บัตรนักเรียน', style: text(GlowFontSize.tiny)),
-                  const SizedBox(width: GlowSpacing.sm),
-                ],
-              ),
-              Row(
-                children: [
-                  if (photo == null)
-                    CardAvatar(avatarId, mood: mood)
-                  else
-                    Container(
-                      width: 60,
-                      height: 75,
-                      clipBehavior: Clip.antiAlias,
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(GlowRadius.button),
-                      ),
-                      foregroundDecoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(GlowRadius.button),
-                        border: Border.all(color: ink),
-                      ),
-                      child: Image.memory(
-                        photo!,
-                        fit: BoxFit.cover,
-                        gaplessPlayback: true,
-                      ),
-                    ),
-                  const SizedBox(width: GlowSpacing.md),
-                  Expanded(
-                    child: Padding(
-                      padding: EdgeInsets.only(right: stickerRoom),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
+        Positioned(
+          left: 0,
+          right: 8,
+          top: 0,
+          bottom: 16,
+          child: Material(
+            color: color,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(GlowRadius.card),
+              side: BorderSide(color: ink, width: GlowStroke.outline),
+            ),
+            clipBehavior: Clip.antiAlias,
+            child: InkWell(
+              onTap: onTap,
+              child: CustomPaint(
+                foregroundPainter: CardFramePainter(frameId, ink),
+                child: Padding(
+                  padding: const EdgeInsets.all(20),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Row(
                         children: [
-                          line(shownName, text(20, bold: true)),
-                          if (school.isNotEmpty || showBlanks)
-                            line(
-                              school.isEmpty ? 'โรงเรียน ........' : school,
-                              text(GlowFontSize.tiny),
+                          CardLogo(logoId),
+                          const SizedBox(width: GlowSpacing.sm),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  'บัตรนักเรียน',
+                                  style: text(15, bold: true),
+                                ),
+                                Text(
+                                  'GLOW CLUB',
+                                  style: text(10).copyWith(
+                                    fontFamily: 'Fredoka',
+                                    letterSpacing: 2,
+                                  ),
+                                ),
+                              ],
                             ),
-                          if (classYear.isNotEmpty || showBlanks)
-                            line(
-                              classYear.isEmpty ? 'ชั้นปี ........' : classYear,
-                              text(GlowFontSize.tiny),
+                          ),
+                          Icon(
+                            Icons.auto_awesome_outlined,
+                            color: ink,
+                            size: 22,
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 8),
+                      Row(
+                        children: [
+                          Transform.rotate(
+                            angle: -0.04,
+                            child: Container(
+                              width: 82,
+                              height: 94,
+                              clipBehavior: Clip.antiAlias,
+                              decoration: BoxDecoration(
+                                color: theme.colorScheme.surface,
+                                borderRadius: BorderRadius.circular(
+                                  GlowRadius.button,
+                                ),
+                              ),
+                              foregroundDecoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(
+                                  GlowRadius.button,
+                                ),
+                                border: Border.all(color: ink),
+                              ),
+                              child: photo != null
+                                  ? Image.memory(
+                                      photo!,
+                                      fit: BoxFit.cover,
+                                      gaplessPlayback: true,
+                                    )
+                                  : avatarId == defaultAvatarId
+                                  ? GlowMascot(
+                                      pose: switch (mood) {
+                                        AvatarMood.calm => GlowMascotPose.ready,
+                                        AvatarMood.rested =>
+                                          GlowMascotPose.awake,
+                                        AvatarMood.sleepy =>
+                                          GlowMascotPose.sleeping,
+                                      },
+                                      size: 82,
+                                    )
+                                  : Center(
+                                      child: CardAvatar(avatarId, mood: mood),
+                                    ),
+                            ),
+                          ),
+                          const SizedBox(width: GlowSpacing.md),
+                          Expanded(
+                            child: Padding(
+                              padding: const EdgeInsets.only(right: 12),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  line(shownName, text(20, bold: true)),
+                                  Divider(
+                                    height: 8,
+                                    color: ink.withValues(alpha: .3),
+                                  ),
+                                  if (school.isNotEmpty || showBlanks)
+                                    line(
+                                      school.isEmpty
+                                          ? 'โรงเรียน ........'
+                                          : school,
+                                      text(GlowFontSize.tiny),
+                                    ),
+                                  if (school.isNotEmpty || showBlanks)
+                                    Divider(
+                                      height: 8,
+                                      color: ink.withValues(alpha: .3),
+                                    ),
+                                  if (classYear.isNotEmpty || showBlanks)
+                                    line(
+                                      classYear.isEmpty
+                                          ? 'ชั้นปี ........'
+                                          : classYear,
+                                      text(GlowFontSize.tiny),
+                                    ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 8),
+                      Row(
+                        children: [
+                          for (var i = 0; i < maxFireLevel; i++)
+                            Padding(
+                              padding: const EdgeInsets.only(
+                                right: GlowSpacing.xs,
+                              ),
+                              child: Transform.rotate(
+                                // A stamp is never pressed perfectly straight.
+                                angle: i.isEven ? -0.12 : 0.1,
+                                child: CustomPaint(
+                                  size: const Size.square(29),
+                                  painter: FireStampPainter(
+                                    stamped: i < level,
+                                    empty: ink,
+                                  ),
+                                ),
+                              ),
                             ),
                         ],
                       ),
-                    ),
+                      const SizedBox(height: 4),
+                      Text(
+                        '$firePoints แต้ม · สะสมคืนที่ดีไปด้วยกัน',
+                        style: text(11),
+                      ),
+                    ],
                   ),
-                ],
+                ),
               ),
-              Row(
-                children: [
-                  for (var i = 0; i < maxFireLevel; i++)
-                    Padding(
-                      padding: const EdgeInsets.only(right: GlowSpacing.xs),
-                      child: Transform.rotate(
-                        // A stamp is never pressed perfectly straight.
-                        angle: i.isEven ? -0.12 : 0.1,
-                        child: CustomPaint(
-                          size: const Size.square(22),
-                          painter: FireStampPainter(
-                            stamped: i < level,
-                            empty: ink,
-                          ),
-                        ),
+            ),
+          ),
+        ),
+        Positioned(
+          right: 2,
+          bottom: 0,
+          child: Transform.rotate(
+            angle: .12,
+            child: Container(
+              width: 78,
+              height: 78,
+              padding: const EdgeInsets.all(5),
+              decoration: BoxDecoration(
+                color: theme.colorScheme.primaryContainer,
+                shape: BoxShape.circle,
+              ),
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  color: theme.colorScheme.surface,
+                  shape: BoxShape.circle,
+                  border: Border.all(color: theme.colorScheme.outline),
+                ),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Text(
+                      'ระดับไฟ',
+                      style: text(10)
+                          .copyWith(color: theme.colorScheme.onSurface),
+                      maxLines: 1,
+                    ),
+                    Text(
+                      '$level',
+                      style: text(24).copyWith(
+                        color: theme.colorScheme.onSurface,
+                        fontFamily: 'Fredoka',
+                        height: 1.1,
                       ),
                     ),
-                  const SizedBox(width: GlowSpacing.xs),
-                  Expanded(
-                    child: Text(
-                      '${fireLevelNames[level]}\n$firePoints แต้ม',
-                      style: text(GlowFontSize.tiny, bold: true),
-                      textAlign: TextAlign.end,
-                      maxLines: 2,
+                    Text(
+                      fireLevelNames[level],
+                      style: text(10)
+                          .copyWith(color: theme.colorScheme.onSurface),
+                      maxLines: 1,
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
-            ],
+            ),
           ),
         ),
         for (var i = 0; i < stickerIds.length && i < maxCardStickers; i++)
@@ -217,9 +326,10 @@ class StudentCard extends StatelessWidget {
 
     return Semantics(
       label:
-          'บัตรนักเรียน $shownName ไฟ ${fireLevelNames[level]} '
+          'บัตรนักเรียน $shownName $school $classYear ไฟ ${fireLevelNames[level]} '
           '$firePoints แต้ม$moodWords',
       button: onTap != null,
+      onTap: onTap,
       excludeSemantics: true,
       child: AspectRatio(
         aspectRatio: studentCardSize.aspectRatio,
@@ -228,20 +338,7 @@ class StudentCard extends StatelessWidget {
             size: studentCardSize,
             // The card is a picture: the phone's text size scales it as a
             // whole through the space it gets, not line by line.
-            child: MediaQuery.withNoTextScaling(
-              child: Material(
-                color: color,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(GlowRadius.card),
-                  side: BorderSide(
-                    color: Theme.of(context).colorScheme.outline,
-                    width: GlowStroke.outline,
-                  ),
-                ),
-                clipBehavior: Clip.antiAlias,
-                child: InkWell(onTap: onTap, child: face),
-              ),
-            ),
+            child: MediaQuery.withNoTextScaling(child: face),
           ),
         ),
       ),

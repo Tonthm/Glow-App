@@ -355,6 +355,36 @@ class _StickerPainter extends CustomPainter {
   bool shouldRepaint(_StickerPainter old) => old.id != id;
 }
 
+/// The inset stitches on the card collection's paper backing.
+class StitchedPaperPainter extends CustomPainter {
+  final Color color;
+
+  const StitchedPaperPainter(this.color);
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final edge = Path()
+      ..addRRect(
+        RRect.fromRectAndRadius(
+          (Offset.zero & size).deflate(8),
+          const Radius.circular(24),
+        ),
+      );
+    final paint = Paint()
+      ..color = color
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1;
+    for (final metric in edge.computeMetrics()) {
+      for (var d = 0.0; d < metric.length; d += 9) {
+        canvas.drawPath(metric.extractPath(d, d + 4), paint);
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(StitchedPaperPainter old) => old.color != color;
+}
+
 /// Drawn over the whole card, just inside its outline.
 class CardFramePainter extends CustomPainter {
   final String id;
@@ -369,6 +399,8 @@ class CardFramePainter extends CustomPainter {
       const Radius.circular(GlowRadius.card - 5),
     );
     switch (id) {
+      case 'frame_plain':
+        canvas.drawRRect(inner, _line(color.withValues(alpha: .2), .8));
       case 'frame_double':
         canvas.drawRRect(inner, _line(color, 1.2));
       case 'frame_dots':

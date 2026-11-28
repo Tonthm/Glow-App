@@ -9,10 +9,12 @@ import '../../data/wallet_repository.dart';
 import '../../providers.dart';
 import '../../services/app_clock.dart';
 import '../../theme/tokens.dart';
+import '../../theme/glow_colors.dart';
 import '../../theme/widgets/card_art.dart';
 import '../../theme/widgets/glow_bottom_sheet.dart';
 import '../../theme/widgets/glow_card.dart';
 import '../../theme/widgets/glow_primary_button.dart';
+import '../../theme/widgets/glow_mascot.dart';
 import '../../theme/widgets/stat_tile.dart';
 import '../card/card_details_sheet.dart';
 import '../card/my_card.dart';
@@ -66,62 +68,122 @@ class _RoomScreenState extends ConsumerState<RoomScreen> {
         actions: const [SettingsButton(), GuideButton()],
       ),
       body: ListView(
-        padding: const EdgeInsets.all(GlowSpacing.pageMargin),
+        padding: const EdgeInsets.fromLTRB(12, 4, 12, 24),
         children: [
-          MyStudentCard(onTap: () => showCardDetailsSheet(context)),
-          TextButton.icon(
-            onPressed: () => showCardDetailsSheet(context),
-            icon: const Icon(Icons.edit_outlined, size: 20),
-            label: const Text('แก้โปรไฟล์ รูป และอวตาร'),
-          ),
-          const SizedBox(height: GlowSpacing.sm),
-          Row(
-            children: [
-              Text('ไฟและโล่', style: Theme.of(context).textTheme.titleMedium),
-              const InfoButton(GuideTip.fireAndShields),
-            ],
-          ),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceAround,
-            children: [
-              StatTile(value: '${wallet?.coins ?? 0}', label: 'เหรียญ'),
-              StatTile(
-                value: '${fire?.shields ?? 0}/$maxShields',
-                label: 'โล่',
-              ),
-              StatTile(
-                value: '${fire?.longestStreak ?? 0}',
-                label: 'สตรีคยาวสุด',
-              ),
-            ],
-          ),
-          const SizedBox(height: GlowSpacing.xl),
-          SegmentedButton<bool>(
-            showSelectedIcon: false,
-            segments: const [
-              ButtonSegment(value: false, label: Text('ของฉัน')),
-              ButtonSegment(value: true, label: Text('ร้านค้า')),
-            ],
-            selected: {_shop},
-            onSelectionChanged: (v) => setState(() => _shop = v.single),
-          ),
-          if (_shop) ...[
-            const SizedBox(height: GlowSpacing.lg),
-            _ShieldRow(onBuy: _buyShield),
-          ],
-          ..._colorSection(wallet?.equippedBlanketId, owned),
-          for (final (title, items) in _decorSections)
-            ..._decorSection(
-              title,
-              items,
-              owned,
-              inUse: {
-                profile?.logoId ?? defaultLogoId,
-                profile?.frameId ?? defaultFrameId,
-                ...parseStickerIds(profile?.stickerIds ?? ''),
-              },
-              cardColor: blanketColorOf(wallet?.equippedBlanketId),
+          DecoratedBox(
+            decoration: BoxDecoration(
+              color: Theme.of(context).colorScheme.surface,
+              borderRadius: BorderRadius.circular(32),
             ),
+            child: CustomPaint(
+              foregroundPainter: StitchedPaperPainter(
+                Theme.of(context).colorScheme.outline.withValues(alpha: .3),
+              ),
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    const _ScrapbookHeader(),
+                    MyStudentCard(onTap: () => showCardDetailsSheet(context)),
+                    TextButton.icon(
+                      onPressed: () => showCardDetailsSheet(context),
+                      icon: const Icon(Icons.edit_outlined, size: 20),
+                      label: const Text('แก้โปรไฟล์ รูป และอวตาร'),
+                    ),
+                    const SizedBox(height: GlowSpacing.sm),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            'ไฟและโล่',
+                            style: Theme.of(context).textTheme.titleMedium,
+                          ),
+                        ),
+                        const InfoButton(GuideTip.fireAndShields),
+                      ],
+                    ),
+                    GlowCard(
+                      pastel: GlowPastel.peach,
+                      padding: const EdgeInsets.symmetric(
+                        vertical: 16,
+                        horizontal: 8,
+                      ),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceAround,
+                        children: [
+                          Expanded(
+                            child: StatTile(
+                              value: '${wallet?.coins ?? 0}',
+                              label: 'เหรียญ',
+                            ),
+                          ),
+                          Expanded(
+                            child: StatTile(
+                              value: '${fire?.shields ?? 0}/$maxShields',
+                              label: 'โล่',
+                            ),
+                          ),
+                          Expanded(
+                            child: StatTile(
+                              value: '${fire?.longestStreak ?? 0}',
+                              label: 'สตรีคยาวสุด',
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: GlowSpacing.xl),
+                    SegmentedButton<bool>(
+                      showSelectedIcon: false,
+                      segments: [
+                        ButtonSegment(
+                          value: false,
+                          icon: MediaQuery.textScalerOf(context).scale(15) > 22
+                              ? null
+                              : const Icon(Icons.favorite_border),
+                          label: const Text('ของฉัน'),
+                        ),
+                        ButtonSegment(
+                          value: true,
+                          icon: MediaQuery.textScalerOf(context).scale(15) > 22
+                              ? null
+                              : const Icon(Icons.storefront_outlined),
+                          label: const Text('ร้านค้า'),
+                        ),
+                      ],
+                      selected: {_shop},
+                      onSelectionChanged: (v) =>
+                          setState(() => _shop = v.single),
+                    ),
+                    if (_shop) ...[
+                      const SizedBox(height: GlowSpacing.lg),
+                      _ShieldRow(onBuy: _buyShield),
+                    ],
+                    ..._colorSection(wallet?.equippedBlanketId, owned),
+                    for (final (title, items) in _decorSections)
+                      ..._decorSection(
+                        title,
+                        items,
+                        owned,
+                        inUse: {
+                          profile?.logoId ?? defaultLogoId,
+                          profile?.frameId ?? defaultFrameId,
+                          ...parseStickerIds(profile?.stickerIds ?? ''),
+                        },
+                        cardColor: blanketColorOf(wallet?.equippedBlanketId),
+                      ),
+                    const SizedBox(height: GlowSpacing.xl),
+                    Text(
+                      'บัตรเล็ก ๆ ที่เติบโตไปกับเรา',
+                      textAlign: TextAlign.center,
+                      style: Theme.of(context).textTheme.labelSmall,
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
         ],
       ),
     );
@@ -134,13 +196,23 @@ class _RoomScreenState extends ConsumerState<RoomScreen> {
     if (tiles.isEmpty)
       Text('มีครบแล้ว', style: Theme.of(context).textTheme.bodyMedium)
     else
-      GridView.count(
-        shrinkWrap: true,
-        physics: const NeverScrollableScrollPhysics(),
-        crossAxisCount: 3,
-        mainAxisSpacing: GlowSpacing.sm,
-        crossAxisSpacing: GlowSpacing.sm,
-        children: tiles,
+      LayoutBuilder(
+        builder: (context, constraints) {
+          final swatches = title == 'สีบัตร';
+          final columns = MediaQuery.textScalerOf(context).scale(15) > 22
+              ? 2
+              : 3;
+          final width = swatches
+              ? 56.0
+              : (constraints.maxWidth - (columns - 1) * 8) / columns;
+          return Wrap(
+            spacing: GlowSpacing.sm,
+            runSpacing: GlowSpacing.lg,
+            children: [
+              for (final tile in tiles) SizedBox(width: width, child: tile),
+            ],
+          );
+        },
       ),
   ];
 
@@ -194,7 +266,7 @@ class _RoomScreenState extends ConsumerState<RoomScreen> {
             CardDecorKind.logo => CardLogo(decor.id, size: 40),
             CardDecorKind.sticker => CardSticker(decor.id, size: 44),
             CardDecorKind.frame => SizedBox(
-              width: 72,
+              width: 56,
               height: 46,
               child: ColoredBox(
                 color: cardColor,
@@ -227,6 +299,112 @@ class _RoomScreenState extends ConsumerState<RoomScreen> {
   );
 }
 
+class _ScrapbookHeader extends StatelessWidget {
+  const _ScrapbookHeader();
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return MediaQuery.withNoTextScaling(
+      child: ExcludeSemantics(
+        child: SizedBox(
+          height: 106,
+          child: Stack(
+            children: [
+              Align(
+                alignment: Alignment.topCenter,
+                child: Container(
+                  width: 62,
+                  height: 7,
+                  decoration: BoxDecoration(
+                    color: theme.colorScheme.onSurface,
+                    borderRadius: BorderRadius.circular(GlowRadius.pill),
+                  ),
+                ),
+              ),
+              Center(
+                child: Padding(
+                  padding: const EdgeInsets.only(bottom: 4),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        'Glow',
+                        style: theme.textTheme.headlineLarge?.copyWith(
+                          fontFamily: 'Fredoka',
+                          fontSize: 34,
+                        ),
+                      ),
+                      Text('บัตรของฉัน', style: theme.textTheme.labelSmall),
+                    ],
+                  ),
+                ),
+              ),
+              Positioned(
+                left: 3,
+                top: 24,
+                child: Transform.rotate(
+                  angle: -.15,
+                  child: Container(
+                    width: 52,
+                    height: 52,
+                    decoration: BoxDecoration(
+                      color: theme.colorScheme.surface,
+                      shape: BoxShape.circle,
+                      border: Border.all(
+                        color: theme.colorScheme.primaryContainer,
+                        width: 4,
+                      ),
+                    ),
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        border: Border.all(color: theme.colorScheme.outline),
+                      ),
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          const CardLogo(defaultLogoId, size: 20),
+                          Text(
+                            'Glow',
+                            style: theme.textTheme.labelSmall?.copyWith(
+                              fontFamily: 'Fredoka',
+                              fontSize: 9,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+              const Positioned(
+                right: 0,
+                top: 8,
+                child: GlowMascot(pose: GlowMascotPose.sleeping, size: 84),
+              ),
+              Positioned(
+                right: 12,
+                top: 68,
+                child: Transform.rotate(
+                  angle: -.16,
+                  child: Container(
+                    width: 50,
+                    height: 12,
+                    color: context.glowColors
+                        .pastel(GlowPastel.lilac)
+                        .withValues(alpha: .85),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 class _ShieldRow extends StatelessWidget {
   final VoidCallback onBuy;
 
@@ -236,15 +414,15 @@ class _ShieldRow extends StatelessWidget {
   Widget build(BuildContext context) {
     return GlowCard(
       onTap: onBuy,
-      child: Row(
+      child: Wrap(
+        spacing: GlowSpacing.md,
+        runSpacing: GlowSpacing.sm,
+        crossAxisAlignment: WrapCrossAlignment.center,
         children: [
           const Icon(Icons.shield_outlined),
-          const SizedBox(width: GlowSpacing.md),
-          Expanded(
-            child: Text(
-              'โล่ กันไฟลด 1 คืน',
-              style: Theme.of(context).textTheme.bodyLarge,
-            ),
+          Text(
+            'โล่ กันไฟลด 1 คืน',
+            style: Theme.of(context).textTheme.bodyLarge,
           ),
           Text(
             '${EconomyConfig.shieldPriceCoins} เหรียญ',
@@ -257,7 +435,7 @@ class _ShieldRow extends StatelessWidget {
 }
 
 class _ItemTile extends StatelessWidget {
-  /// Read out by screen readers.
+  /// Visible on decoration tiles and read out by screen readers.
   final String label;
   final Color? fill;
   final Widget? child;
@@ -277,6 +455,7 @@ class _ItemTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final swatch = fill != null;
     return Semantics(
       label: [
         label,
@@ -284,58 +463,114 @@ class _ItemTile extends StatelessWidget {
         if (inUse) 'ใช้อยู่',
       ].join(' '),
       button: true,
+      onTap: onTap,
       selected: inUse,
       excludeSemantics: true,
-      child: Material(
-        color: fill ?? theme.colorScheme.surface,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(GlowRadius.button),
-          side: BorderSide(
-            color: theme.colorScheme.outline,
-            width: inUse ? GlowStroke.focus * 1.5 : GlowStroke.outline,
-          ),
-        ),
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          onTap: onTap,
-          child: Stack(
-            children: [
-              if (child != null) Center(child: child),
-              if (inUse)
-                Positioned(
-                  top: GlowSpacing.xs,
-                  right: GlowSpacing.xs,
-                  child: CircleAvatar(
-                    radius: 10,
-                    backgroundColor: theme.colorScheme.onSurface,
-                    child: Icon(
-                      Icons.check,
-                      color: theme.colorScheme.surface,
-                      size: 14,
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          Material(
+            color: swatch
+                ? theme.colorScheme.surface
+                : inUse
+                ? context.glowColors.pastel(GlowPastel.lilac)
+                : theme.scaffoldBackgroundColor,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(
+                swatch ? 28 : GlowRadius.button,
+              ),
+              side: BorderSide(
+                color: inUse
+                    ? theme.colorScheme.primary
+                    : theme.colorScheme.outline.withValues(alpha: .4),
+                width: inUse ? GlowStroke.focus : GlowStroke.outline,
+              ),
+            ),
+            clipBehavior: Clip.antiAlias,
+            child: InkWell(
+              onTap: onTap,
+              child: ConstrainedBox(
+                constraints: BoxConstraints(minHeight: swatch ? 56 : 124),
+                child: Stack(
+                  children: [
+                    Padding(
+                      padding: EdgeInsets.fromLTRB(6, swatch ? 8 : 18, 6, 8),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          if (swatch)
+                            Container(
+                              width: 38,
+                              height: 38,
+                              decoration: BoxDecoration(
+                                color: fill,
+                                shape: BoxShape.circle,
+                                border: Border.all(
+                                  color: theme.colorScheme.outline.withValues(
+                                    alpha: .4,
+                                  ),
+                                ),
+                              ),
+                            )
+                          else ...[
+                            if (child != null)
+                              SizedBox(height: 46, child: Center(child: child)),
+                            const SizedBox(height: GlowSpacing.sm),
+                            Text(
+                              label,
+                              style: theme.textTheme.labelSmall,
+                              textAlign: TextAlign.center,
+                            ),
+                          ],
+                          if (price != null) ...[
+                            const SizedBox(height: GlowSpacing.xs),
+                            Text(
+                              '$price เหรียญ',
+                              style: theme.textTheme.labelSmall,
+                              textAlign: TextAlign.center,
+                            ),
+                          ],
+                        ],
+                      ),
                     ),
-                  ),
+                    if (inUse)
+                      Positioned(
+                        top: GlowSpacing.xs,
+                        right: GlowSpacing.xs,
+                        child: CircleAvatar(
+                          radius: 10,
+                          backgroundColor: theme.colorScheme.onSurface,
+                          child: Icon(
+                            Icons.check,
+                            color: theme.colorScheme.surface,
+                            size: 14,
+                          ),
+                        ),
+                      ),
+                  ],
                 ),
-              if (price != null)
-                Align(
-                  alignment: Alignment.bottomCenter,
+              ),
+            ),
+          ),
+          if (!swatch)
+            Positioned(
+              top: -5,
+              left: 0,
+              right: 0,
+              child: Center(
+                child: Transform.rotate(
+                  angle: -.1,
                   child: Container(
-                    margin: const EdgeInsets.only(bottom: GlowSpacing.xs),
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: GlowSpacing.sm,
-                    ),
-                    decoration: BoxDecoration(
-                      color: theme.colorScheme.surface,
-                      borderRadius: BorderRadius.circular(GlowRadius.pill),
-                    ),
-                    child: Text(
-                      '$price เหรียญ',
-                      style: theme.textTheme.labelSmall,
-                    ),
+                    width: 34,
+                    height: 11,
+                    color: context.glowColors
+                        .pastel(GlowPastel.lilac)
+                        .withValues(alpha: .85),
                   ),
                 ),
-            ],
-          ),
-        ),
+              ),
+            ),
+        ],
       ),
     );
   }
@@ -348,24 +583,26 @@ Future<bool> _confirmPurchase(
 ) async {
   final confirmed = await showGlowBottomSheet<bool>(
     context: context,
-    builder: (context) => Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Text(
-          'ซื้อ$name ราคา $price เหรียญ',
-          style: Theme.of(context).textTheme.titleLarge,
-        ),
-        const SizedBox(height: GlowSpacing.lg),
-        GlowPrimaryButton(
-          label: 'ซื้อ',
-          onPressed: () => Navigator.of(context).pop(true),
-        ),
-        TextButton(
-          onPressed: () => Navigator.of(context).pop(false),
-          child: const Text('ยกเลิก'),
-        ),
-      ],
+    builder: (context) => SingleChildScrollView(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            'ซื้อ$name ราคา $price เหรียญ',
+            style: Theme.of(context).textTheme.titleLarge,
+          ),
+          const SizedBox(height: GlowSpacing.lg),
+          GlowPrimaryButton(
+            label: 'ซื้อ',
+            onPressed: () => Navigator.of(context).pop(true),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(false),
+            child: const Text('ยกเลิก'),
+          ),
+        ],
+      ),
     ),
   );
   return confirmed ?? false;
